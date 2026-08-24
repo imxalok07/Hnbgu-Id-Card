@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee ID Card Management — HNBGU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal-1:#16b8ab;
+    --teal-2:#0b6d7a;
+    --green-1:#1c8a52;
+    --green-2:#125c37;
+    --green-accent:#0f9b74;
+    --amber:#f5a524;
+    --amber-bg:#fff6e2;
+    --blue:#3b82f6;
+    --blue-bg:#e9f1ff;
+    --ok:#17a24a;
+    --ok-bg:#e7f8ee;
+    --ink:#1f2937;
+    --muted:#6b7280;
+    --border:#e3e7ee;
+    --bg:#f2f4f8;
+    --card:#ffffff;
+    --red:#c53030;
+    --shadow:0 1px 3px rgba(16,24,40,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;}
+  h1,h2,h3{font-family:'Poppins',sans-serif;margin:0;}
+
+  /* ===== Tab bar ===== */
+  .tabbar{
+    display:flex;gap:10px;padding:14px 24px 0;background:var(--card);
+    border-bottom:1px solid var(--border);
+  }
+  .tab-btn{
+    display:flex;align-items:center;gap:6px;
+    font-family:'Inter',sans-serif;font-weight:600;font-size:13px;
+    padding:8px 16px;border-radius:20px;border:1px solid var(--border);
+    background:#f7f8fa;color:var(--muted);cursor:pointer;margin-bottom:12px;
+  }
+  .tab-btn.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .tab-btn:hover:not(.active){background:#eef0f3;}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ===== Banners ===== */
+  .banner{padding:34px 28px;color:#fff;}
+  .banner-green{background:linear-gradient(120deg,var(--green-1),var(--green-2));}
+  .banner-teal{background:linear-gradient(120deg,var(--teal-1),var(--teal-2));}
+  .banner h1{font-size:24px;display:flex;align-items:center;gap:10px;font-weight:700;}
+  .banner p{margin:6px 0 0;opacity:.92;font-size:13.5px;}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 24px 60px;}
+  .wrap.narrow{max-width:820px;}
+
+  /* ===== Stats ===== */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;}
+  .stat-card{
+    background:var(--card);border:1px solid var(--border);border-radius:12px;
+    padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);
+  }
+  .stat-icon{
+    width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  .stat-icon.blue{background:var(--blue-bg);color:var(--blue);}
+  .stat-icon.amber{background:var(--amber-bg);color:var(--amber);}
+  .stat-icon.green{background:var(--ok-bg);color:var(--ok);}
+  .stat-num{font-family:'Poppins',sans-serif;font-size:22px;font-weight:700;line-height:1;}
+  .stat-label{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:3px;}
+
+  /* ===== Panel / toolbar ===== */
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;}
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+    padding:16px 20px;border-bottom:1px solid var(--border);
+  }
+  .panel-head h2{font-size:16px;display:flex;align-items:center;gap:8px;}
+  .btn{
+    font-family:'Inter',sans-serif;font-weight:600;font-size:13px;border:none;border-radius:8px;
+    padding:9px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn-primary{background:var(--green-accent);color:#fff;}
+  .btn-primary:hover{background:#0c8763;}
+  .btn-outline{background:#fff;border:1px solid var(--border);color:var(--ink);}
+  .btn-outline:hover{background:#f5f6f8;}
+
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--border);align-items:center;}
+  .search-box{
+    flex:1 1 240px;display:flex;align-items:center;gap:8px;
+    border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:#fafbfc;
+  }
+  .search-box input{border:none;background:none;outline:none;font-size:13.5px;width:100%;}
+  .chip-group{display:flex;gap:6px;}
+  .chip{
+    font-size:12px;font-weight:600;padding:7px 13px;border-radius:20px;border:1px solid var(--border);
+    background:#fff;color:var(--muted);cursor:pointer;
+  }
+  .chip.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  /* ===== Table ===== */
+  table{border-collapse:collapse;width:100%;min-width:1000px;}
+  thead th{
+    text-align:left;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+    padding:12px 14px;border-bottom:1px solid var(--border);background:#fafbfc;white-space:nowrap;
+  }
+  tbody td{padding:11px 14px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  tbody tr:hover{background:#fafcff;}
+  tbody tr.is-hidden{display:none;}
+  .row-num{color:var(--muted);}
+  .avatar{
+    width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:12px;color:#fff;
+  }
+  .name-main{font-weight:600;font-size:13px;}
+  .name-hindi{color:var(--muted);font-size:11.5px;}
+  .ic-no{font-size:12px;color:var(--ink);font-weight:600;}
+  .mobile{color:var(--blue);font-weight:500;}
+  .dep-pill{
+    display:inline-flex;align-items:center;gap:4px;background:#f4f5f7;border-radius:20px;
+    padding:3px 9px;font-size:12px;font-weight:600;
+  }
+  .status-pill{
+    display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;
+    padding:5px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em;
+  }
+  .status-pill.pending{background:var(--amber-bg);color:#b4790f;}
+  .status-pill.approved{background:var(--ok-bg);color:var(--ok);}
+  .status-pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+  .action-icons{display:flex;gap:6px;align-items:center;}
+  .icon-btn{
+    width:28px;height:28px;border-radius:7px;border:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .icon-btn.view{background:var(--ok);color:#fff;}
+  .icon-btn.edit{background:var(--amber);color:#fff;}
+  .icon-btn.more{background:#f1f2f4;color:var(--muted);position:relative;}
+  .more-menu{
+    position:absolute;right:0;top:32px;background:#fff;border:1px solid var(--border);
+    border-radius:8px;box-shadow:0 8px 20px rgba(16,24,40,.14);min-width:150px;z-index:20;display:none;overflow:hidden;
+  }
+  .more-menu.open{display:block;}
+  .more-menu button{
+    display:block;width:100%;text-align:left;background:none;border:none;padding:9px 14px;
+    font-size:12.5px;cursor:pointer;color:var(--ink);
+  }
+  .more-menu button:hover{background:#f7f8fa;}
+  .more-menu button.danger{color:var(--red);}
+
+  .empty-row td{text-align:center;padding:40px;color:var(--muted);font-size:13px;}
+
+  /* ===== Register form ===== */
+  .form-card{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:8px 28px 28px;margin-top:-10px;position:relative;}
+  fieldset{border:none;margin:0;padding:22px 0 6px;}
+  legend{
+    display:flex;align-items:center;gap:8px;font-family:'Poppins',sans-serif;font-weight:600;font-size:15px;
+    color:var(--green-2);padding:0;width:100%;border-bottom:2px solid var(--ok-bg);padding-bottom:8px;margin-bottom:16px;
+  }
+  legend .legend-icon{
+    width:22px;height:22px;border-radius:6px;background:var(--ok-bg);color:var(--ok);
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .grid.cols-2{grid-template-columns:repeat(2,1fr);}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field.full{grid-column:1/-1;}
+  .field label{font-size:12.5px;font-weight:600;color:var(--ink);}
+  .field label .req{color:var(--red);}
+  .field input,.field select,.field textarea{
+    border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13px;
+    font-family:'Inter',sans-serif;outline:none;background:#fff;color:var(--ink);
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green-accent);}
+  .field textarea{resize:vertical;min-height:60px;}
+  .field .hint{font-size:11px;color:var(--muted);}
+  .field-phone{display:flex;}
+  .field-phone .prefix{
+    display:flex;align-items:center;gap:4px;padding:0 10px;border:1px solid var(--border);border-right:none;
+    border-radius:8px 0 0 8px;background:#fafbfc;font-size:13px;color:var(--muted);
+  }
+  .field-phone input{border-radius:0 8px 8px 0;flex:1;}
+
+  .dependent-block{border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;background:#fafcfd;}
+  .dependent-block h4{font-size:13px;font-weight:700;color:var(--green-2);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+
+  .upload-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+  .upload-box{
+    border:1.5px dashed var(--border);border-radius:10px;padding:26px 12px;text-align:center;color:var(--muted);
+    cursor:pointer;background:#fafbfc;
+  }
+  .upload-box svg{margin-bottom:6px;}
+  .upload-box .u-title{font-size:12.5px;font-weight:600;color:var(--ink);}
+  .upload-box .u-sub{font-size:11px;margin-top:2px;}
+
+  .note-box{
+    background:var(--amber-bg);border:1px solid #f3d998;border-radius:10px;padding:14px 18px;font-size:12.5px;
+    color:#7a5209;margin-top:22px;
+  }
+  .note-box b{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+  .note-box ul{margin:0;padding-left:18px;}
+
+  .form-actions{display:flex;gap:10px;justify-content:center;margin-top:24px;}
+  .form-actions .btn{padding:11px 26px;font-size:13.5px;}
+  .btn-gray{background:#e7e9ec;color:var(--ink);}
+
+  footer{text-align:center;padding:20px;font-size:11.5px;color:var(--muted);}
+
+  /* ===== ID card overlay ===== */
+  .overlay{
+    position:fixed;inset:0;background:rgba(15,23,42,0.55);display:none;
+    align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:100;
+  }
+  .overlay.open{display:flex;}
+  .idcard-wrap{background:transparent;width:100%;max-width:480px;}
+  .idcard-toolbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px;}
+  .idcard-toolbar .btn{font-size:12.5px;padding:8px 14px;}
+
+  .idcard{background:#fff;border:1.5px solid #244;border-radius:6px;overflow:hidden;font-family:'Inter',sans-serif;}
+  .idcard-head{
+    background:#fff;border-bottom:2px solid var(--green-1);padding:12px 14px;display:flex;gap:10px;align-items:center;
+  }
+  .idcard-head .crest{width:44px;height:44px;flex:0 0 auto;}
+  .idcard-head .uni-name-hi{color:var(--green-1);font-weight:700;font-size:14px;font-family:'Poppins',sans-serif;}
+  .idcard-head .uni-name-en{color:var(--green-1);font-weight:700;font-size:12px;}
+  .idcard-head .uni-sub{font-size:9.5px;color:var(--muted);margin-top:1px;line-height:1.4;}
+  .idcard-body{padding:12px 14px;display:grid;grid-template-columns:64px 1fr auto;gap:10px;}
+  .idcard-photo{
+    width:64px;height:78px;border:1px solid var(--border);border-radius:4px;background:#f3f4f6;
+    display:flex;align-items:center;justify-content:center;color:var(--muted);
+  }
+  .idcard-fields{font-size:11px;line-height:1.55;}
+  .idcard-fields .lbl{color:var(--muted);font-size:9.5px;}
+  .idcard-fields .val{font-weight:700;color:var(--ink);}
+  .idcard-fields .val.role{color:var(--red);}
+  .idcard-fields .val.date{color:var(--red);}
+  .idcard-ecode{font-size:11px;text-align:right;}
+  .idcard-sig-row{display:flex;justify-content:space-between;padding:0 14px 10px;font-size:9.5px;color:var(--muted);}
+  .idcard-sig-row .sig-line{width:80px;border-top:1px solid var(--border);text-align:center;padding-top:3px;}
+  .idcard-divider{border-top:1px dashed var(--border);margin:0 14px;}
+  .idcard-body2{padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:12px;}
+  .idcard-body2 .lbl{color:var(--muted);font-size:9.5px;}
+  .idcard-body2 .val{font-weight:700;font-size:11px;color:var(--ink);}
+  .idcard-body2 .val.red{color:var(--red);}
+  .qr{width:64px;height:64px;flex:0 0 auto;}
+  .idcard-footer{background:#f6f8f7;padding:8px 14px;font-size:8.5px;color:var(--muted);line-height:1.5;text-align:center;}
+
+  @media print{
+    body *{visibility:hidden;}
+    .idcard, .idcard *{visibility:visible;}
+    .idcard{position:absolute;top:0;left:0;margin:0;border-radius:0;width:340px;}
+    .no-print{display:none !important;}
+    .overlay{position:absolute;background:none;padding:0;}
+  }
+
+  @media (max-width:760px){
+    .grid,.grid.cols-2,.upload-grid{grid-template-columns:1fr;}
+    .stats{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="tabbar">
+  <button class="tab-btn" data-view="register">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    New Registration
+  </button>
+  <button class="tab-btn active" data-view="list">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+    Employee List
+  </button>
+</nav>
+
+<!-- ===================== LIST VIEW ===================== -->
+<section id="view-list" class="view active">
+  <header class="banner banner-green">
+    <h1>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M6 16c0-2 1.5-3 3-3s3 1 3 3"/><line x1="14" y1="9" x2="18" y2="9"/><line x1="14" y1="13" x2="18" y2="13"/></svg>
+      Employee ID Card Management
+    </h1>
+    <p>Hemvati Nandan Bahuguna Garhwal University</p>
+  </header>
+
+  <div class="wrap">
+    <p style="font-size:11.5px;color:var(--muted);border:1px dashed var(--border);background:#fff;border-radius:8px;padding:8px 14px;margin-bottom:18px;">
+      Demonstration build — sample placeholder records, not a live directory.
+    </p>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total Employees</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></div>
+        <div><div class="stat-num" id="statPending">0</div><div class="stat-label">Pending</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="8 12 11 15 16 9"/></svg></div>
+        <div><div class="stat-num" id="statApproved">0</div><div class="stat-label">Approved</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green-1)" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          Registered Employees
+        </h2>
+        <button class="btn btn-primary" id="addNewBtn">+ Add New</button>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchInput" type="text" placeholder="Search by name, IC no. or campus…">
+        </div>
+        <div class="chip-group" id="chipGroup">
+          <button class="chip active" data-filter="all">All</button>
+          <button class="chip" data-filter="pending">Pending</button>
+          <button class="chip" data-filter="approved">Approved</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Photo</th><th>IC No.</th><th>Name</th><th>Designation</th>
+              <th>Campus</th><th>Mobile</th><th>Dependents</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== REGISTER VIEW ===================== -->
+<section id="view-register" class="view">
+  <header class="banner banner-teal">
+    <h1>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+      Employee Record File
+    </h1>
+    <p>Hemvati Nandan Bahuguna Garhwal University</p>
+  </header>
+
+  <div class="wrap narrow">
+    <div class="form-card">
+      <form id="registerForm">
+
+        <fieldset>
+          <legend><span class="legend-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span> Basic Information</legend>
+          <div class="grid">
+            <div class="field"><label>IC Number <span class="req">*</span></label><input name="icNo" placeholder="Hnbgu/ic/" required></div>
+            <div class="field"><label>Name (Hindi)</label><input name="nameHi" placeholder="नाम हिंदी में"></div>
+            <div class="field"><label>Name (English) <span class="req">*</span></label><input name="nameEn" placeholder="Full Name in English" required></div>
+            <div class="field"><label>Designation <span class="req">*</span></label><input name="designation" placeholder="e.g., L.D.C, U.D.C" required></div>
+            <div class="field">
+              <label>Employment Type <span class="req">*</span></label>
+              <select name="employmentType" required>
+                <option value="">-- Select --</option>
+                <option>Permanent</option><option>Contractual</option><option>Retired</option><option>Pensioner</option>
+              </select>
+            </div>
+            <div class="field"><label>Date of Birth <span class="req">*</span></label><input type="date" name="dob" required></div>
+            <div class="field"><label>E-Code</label><input name="eCode" placeholder="Employee Code"></div>
+            <div class="field">
+              <label>Blood Group <span class="req">*</span></label>
+              <select name="bloodGroup" required>
+                <option value="">-- Select --</option>
+                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Gender <span class="req">*</span></label>
+              <select name="gender" required>
+                <option value="">-- Select --</option>
+                <option>Male</option><option>Female</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="legend-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span> Contact Information</legend>
+          <div class="grid cols-2">
+            <div class="field">
+              <label>Mobile Number <span class="req">*</span></label>
+              <div class="field-phone"><span class="prefix">+91</span><input name="mobile" placeholder="10 digit mobile number" pattern="[0-9]{10}" required></div>
+            </div>
+            <div class="field"><label>Email <span class="req">*</span></label><input type="email" name="email" placeholder="example@email.com" required></div>
+            <div class="field"><label>Campus <span class="req">*</span></label><input name="campus" placeholder="e.g., Pauri, Srinagar" required></div>
+            <div class="field"><label>Department <span class="req">*</span></label><input name="department" placeholder="e.g., B.G.R. Campus Pauri" required></div>
+            <div class="field full"><label>Residential Address <span class="req">*</span></label><textarea name="resAddress" placeholder="Complete residential address with PIN code" required></textarea></div>
+            <div class="field full"><label>Permanent Address <span class="req">*</span></label><textarea name="permAddress" placeholder="Complete permanent address with PIN code" required></textarea></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="legend-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span> Identity Documents</legend>
+          <div class="grid cols-2">
+            <div class="field">
+              <label>PAN Number <span class="req">*</span></label>
+              <input name="pan" placeholder="ABCDE1234F" required>
+              <span class="hint">Format: 5 letters + 4 numbers + 1 letter</span>
+            </div>
+            <div class="field"><label>Aadhar Number <span class="req">*</span></label><input name="aadhar" placeholder="12 digit Aadhar number" required></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="legend-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span> Family Details</legend>
+          <div class="grid cols-2">
+            <div class="field"><label>Father's Name <span class="req">*</span></label><input name="fatherName" placeholder="Father's full name" required></div>
+            <div class="field"><label>Mother's Name <span class="req">*</span></label><input name="motherName" placeholder="Mother's full name" required></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="legend-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span> Dependent Information</legend>
+          <div id="dependentsWrap"></div>
+          <button type="button" class="btn btn-outline" id="addDependentBtn" style="color:var(--green-accent);border-color:var(--green-accent);">+ Add Another Dependent</button>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="legend-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span> Photo &amp; Signature</legend>
+          <div class="upload-grid">
+            <div class="upload-box">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <div class="u-title">Click to upload photo</div>
+              <div class="u-sub">JPG, PNG (Max 2MB)</div>
+            </div>
+            <div class="upload-box">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z"/><path d="M2 2l7.586 7.586"/></svg>
+              <div class="u-title">Click to upload signature</div>
+              <div class="u-sub">JPG, PNG (Max 2MB)</div>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="note-box">
+          <b>ⓘ Important Note:</b>
+          <ul>
+            <li>Get it verified from the administration and submit it.</li>
+            <li>Retired officer, employee and teacher should get it verified from the pension cell and submit it.</li>
+            <li>All fields marked with * are mandatory.</li>
+            <li>You can add multiple dependents by clicking "Add Another Dependent".</li>
+          </ul>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">➤ Submit Registration</button>
+          <button type="reset" class="btn btn-gray">⟲ Reset Form</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <footer>© 2026 HNBGU — Administration T/NT/Pension Cell</footer>
+</section>
+
+<!-- ===================== ID CARD OVERLAY ===================== -->
+<div class="overlay" id="idcardOverlay">
+  <div class="idcard-wrap">
+    <div class="idcard-toolbar no-print">
+      <button class="btn btn-primary" id="printBtn">🖶 Print ID Card</button>
+      <button class="btn btn-outline" id="closeIdcard">✕ Close</button>
+    </div>
+    <div class="idcard" id="idcardContent"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- shared crest & qr svg ---------- */
+function crestSVG(){
+  return `<svg class="crest" viewBox="0 0 56 56" fill="none">
+    <circle cx="28" cy="28" r="26" stroke="#1c8a52" stroke-width="1.6"/>
+    <circle cx="28" cy="28" r="20" stroke="#f5a524" stroke-width="1"/>
+    <path d="M28 14 L32 24 L28 21 L24 24 Z" fill="#1c8a52"/>
+    <path d="M16 34 Q28 26 40 34" stroke="#1c8a52" stroke-width="1.2" fill="none"/>
+    <path d="M16 38 Q28 30 40 38" stroke="#f5a524" stroke-width="1" fill="none"/>
+  </svg>`;
+}
+function qrSVG(seed){
+  let s=seed||1, cells=[];
+  function rnd(){ s = (s*9301+49297) % 233280; return s/233280; }
+  for(let y=0;y<9;y++){for(let x=0;x<9;x++){ if(rnd()>0.52) cells.push([x,y]); }}
+  const rects = cells.map(([x,y])=>`<rect x="${x*7}" y="${y*7}" width="6" height="6" fill="#1f2937"/>`).join('');
+  return `<svg class="qr" viewBox="0 0 63 63">
+    <rect x="0" y="0" width="63" height="63" fill="#fff"/>
+    ${rects}
+    <rect x="0" y="0" width="18" height="18" fill="none" stroke="#1f2937" stroke-width="3"/>
+    <rect x="45" y="0" width="18" height="18" fill="none" stroke="#1f2937" stroke-width="3"/>
+    <rect x="0" y="45" width="18" height="18" fill="none" stroke="#1f2937" stroke-width="3"/>
+  </svg>`;
+}
+const AVATAR_COLORS=['#16b8ab','#1c8a52','#f5a524','#3b82f6','#c53030'];
+function initials(name){
+  const parts=name.replace(/^Dr\.|^Prof\./,'').trim().split(' ').filter(Boolean);
+  return ((parts[0]?.[0]||'')+(parts[1]?.[0]||'')).toUpperCase();
+}
+function fmtDate(iso){
+  if(!iso) return '—';
+  const [y,m,d]=iso.split('-');
+  return `${d}-${m}-${y}`;
+}
+
+/* ---------- sample data ---------- */
+let nextId = 100;
+const employees = [
+  {id:1, icNo:'HNBGU/IC/144', eCode:'3479', nameEn:'Dr. Hasibur Rahaman', nameHi:'डॉ. हसीबुर रहमान', designation:'Assistant Professor', campus:'Srinagar', department:'Chauras Campus', dob:'1989-10-20', bloodGroup:'O+', mobile:'9025640001', email:'h.rahaman@example.edu', deps:1, status:'pending', validUpto:'31-12-2029', retirement:'20-10-2054', resAddress:'Hyder Colony, Ashis Vihar, Srinagar Garhwal - 246174'},
+  {id:2, icNo:'HNBGU/IC/0219', eCode:'2210', nameEn:'Vandana Rautela', nameHi:'वंदना रौतेला', designation:'Assistant Professor', campus:'Srinagar Campus', department:'Birla Campus', dob:'1985-03-14', bloodGroup:'B+', mobile:'9412000102', email:'v.rautela@example.edu', deps:2, status:'approved', validUpto:'31-12-2028', retirement:'14-03-2045', resAddress:'Sector 4, Srinagar Garhwal - 246174'},
+  {id:3, icNo:'HNBGU/IC/0587', eCode:'1877', nameEn:'Birendra Lal Sati', nameHi:'बीरेंद्र लाल सती', designation:'Driver', campus:'Srinagar Campus', department:'Transport Section', dob:'1978-07-02', bloodGroup:'A+', mobile:'9412000103', email:'b.sati@example.edu', deps:1, status:'pending', validUpto:'31-12-2027', retirement:'02-07-2038', resAddress:'Near Bus Stand, Srinagar Garhwal - 246174'},
+  {id:4, icNo:'HNBGU/IC/0142', eCode:'2045', nameEn:'Dr. Anita Bhandari', nameHi:'डॉ. अनिता भंडारी', designation:'Associate Professor', campus:'BGR Campus, Pauri', department:'BGR Campus', dob:'1980-11-30', bloodGroup:'AB+', mobile:'9412000104', email:'a.bhandari@example.edu', deps:4, status:'approved', validUpto:'31-12-2029', retirement:'30-11-2040', resAddress:'Pauri Town, Pauri Garhwal - 246001'},
+  {id:5, icNo:'HNBGU/IC/0398', eCode:'0912', nameEn:'Mahesh Chandra Rana', nameHi:'महेश चंद्र राणा', designation:'MTS', campus:'Chauras Campus', department:'Admin Block', dob:'1990-01-18', bloodGroup:'O-', mobile:'9412000105', email:'m.rana@example.edu', deps:1, status:'pending', validUpto:'31-12-2028', retirement:'18-01-2050', resAddress:'Chauras, Srinagar Garhwal - 246174'},
+  {id:6, icNo:'HNBGU/IC/0076', eCode:'0533', nameEn:'Prof. Kailash Naudiyal', nameHi:'प्रो. कैलाश नौडियाल', designation:'Professor', campus:'Srinagar Campus', department:'Dept. of Botany', dob:'1968-05-09', bloodGroup:'B-', mobile:'9412000106', email:'k.naudiyal@example.edu', deps:2, status:'approved', validUpto:'31-12-2026', retirement:'09-05-2028', resAddress:'Staff Colony, Srinagar Garhwal - 246174'},
+  {id:7, icNo:'HNBGU/IC/0451', eCode:'1290', nameEn:'Savitri Rana', nameHi:'सावित्री राणा', designation:'LDC', campus:'Birla Campus', department:'Establishment', dob:'1992-09-25', bloodGroup:'A-', mobile:'9412000107', email:'s.rana@example.edu', deps:0, status:'pending', validUpto:'31-12-2029', retirement:'25-09-2052', resAddress:'Birla Campus Colony, Srinagar - 246174'},
+];
+
+function saveEmployee(data){
+  data.id = nextId++;
+  data.status='pending';
+  employees.unshift(data);
+}
+
+/* ---------- list rendering ---------- */
+const tbody=document.getElementById('tableBody');
+const searchInput=document.getElementById('searchInput');
+const chipGroup=document.getElementById('chipGroup');
+let activeFilter='all';
+
+function renderRow(emp,index){
+  const tr=document.createElement('tr');
+  tr.dataset.status=emp.status;
+  tr.dataset.search=(emp.nameEn+' '+emp.icNo+' '+emp.campus+' '+emp.designation).toLowerCase();
+  const color=AVATAR_COLORS[index % AVATAR_COLORS.length];
+  const approved = emp.status==='approved';
+  tr.innerHTML=`
+    <td class="row-num">${index+1}</td>
+    <td><div class="avatar" style="background:${color}">${initials(emp.nameEn)}</div></td>
+    <td class="ic-no">${emp.icNo}</td>
+    <td><div class="name-main">${emp.nameEn}</div><div class="name-hindi">${emp.nameHi||''}</div></td>
+    <td>${emp.designation}</td>
+    <td>${emp.campus}</td>
+    <td class="mobile">${emp.mobile}</td>
+    <td><span class="dep-pill">👤 ${emp.deps}</span></td>
+    <td><span class="status-pill ${approved?'approved':'pending'}"><span class="dot"></span>${approved?'Approved':'Pending'}</span></td>
+    <td>
+      <div class="action-icons">
+        <button class="icon-btn view" title="View / Print ID Card"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="10" r="1.6"/><line x1="13" y1="9" x2="18" y2="9"/><line x1="13" y1="13" x2="18" y2="13"/></svg></button>
+        <button class="icon-btn edit" title="Edit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+        <button class="icon-btn more" title="More">⋮
+          <div class="more-menu">
+            <button class="approve-action">${approved?'Already Approved':'Approve'}</button>
+            <button class="danger delete-action">Delete Record</button>
+          </div>
+        </button>
+      </div>
+    </td>`;
+
+  tr.querySelector('.view').addEventListener('click',()=>openIdCard(emp));
+  tr.querySelector('.edit').addEventListener('click',()=>alert('Editing "'+emp.nameEn+'" — hook this up to pre-fill the registration form in a full build.'));
+  const moreBtn=tr.querySelector('.more');
+  const moreMenu=tr.querySelector('.more-menu');
+  moreBtn.addEventListener('click',(e)=>{
+    e.stopPropagation();
+    document.querySelectorAll('.more-menu.open').forEach(m=>{ if(m!==moreMenu) m.classList.remove('open'); });
+    moreMenu.classList.toggle('open');
+  });
+  tr.querySelector('.approve-action').addEventListener('click',()=>{
+    emp.status='approved';
+    moreMenu.classList.remove('open');
+    render();
+  });
+  tr.querySelector('.delete-action').addEventListener('click',()=>{
+    const idx=employees.findIndex(e=>e.id===emp.id);
+    if(idx>-1) employees.splice(idx,1);
+    render();
+  });
+  return tr;
+}
+
+function updateStats(){
+  const total=employees.length;
+  const approved=employees.filter(e=>e.status==='approved').length;
+  document.getElementById('statTotal').textContent=total;
+  document.getElementById('statApproved').textContent=approved;
+  document.getElementById('statPending').textContent=total-approved;
+}
+
+function applyFilters(){
+  const q=searchInput.value.trim().toLowerCase();
+  let visible=0;
+  [...tbody.children].forEach(tr=>{
+    if(tr.id==='emptyRow') return;
+    const matchStatus = activeFilter==='all' || tr.dataset.status===activeFilter;
+    const matchSearch = !q || tr.dataset.search.includes(q);
+    const show = matchStatus && matchSearch;
+    tr.classList.toggle('is-hidden', !show);
+    if(show) visible++;
+  });
+  let emptyRow=document.getElementById('emptyRow');
+  if(visible===0){
+    if(!emptyRow){
+      const row=document.createElement('tr');
+      row.id='emptyRow'; row.className='empty-row';
+      row.innerHTML='<td colspan="10">No matching records</td>';
+      tbody.appendChild(row);
+    }
+  } else if(emptyRow){ emptyRow.remove(); }
+}
+
+function render(){
+  tbody.innerHTML='';
+  employees.forEach((emp,i)=>tbody.appendChild(renderRow(emp,i)));
+  updateStats();
+  applyFilters();
+}
+
+searchInput.addEventListener('input',applyFilters);
+chipGroup.addEventListener('click',(e)=>{
+  const chip=e.target.closest('.chip'); if(!chip) return;
+  [...chipGroup.children].forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  activeFilter=chip.dataset.filter;
+  applyFilters();
+});
+document.addEventListener('click',()=>document.querySelectorAll('.more-menu.open').forEach(m=>m.classList.remove('open')));
+
+/* ---------- ID card ---------- */
+const idcardOverlay=document.getElementById('idcardOverlay');
+const idcardContent=document.getElementById('idcardContent');
+
+function openIdCard(emp){
+  idcardContent.innerHTML=`
+    <div class="idcard-head">
+      ${crestSVG()}
+      <div>
+        <div class="uni-name-hi">हेमवती नन्दन बहुगुणा गढ़वाल विश्वविद्यालय</div>
+        <div class="uni-name-en">Hemvati Nandan Bahuguna Garhwal University</div>
+        <div class="uni-sub">(केन्द्रीय विश्वविद्यालय) | (A Central University)<br>श्रीनगर (गढ़वाल), उत्तराखण्ड-246174 | Srinagar Garhwal, Uttarakhand-246174</div>
+      </div>
+    </div>
+    <div class="idcard-body">
+      <div class="idcard-photo">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#9aa1ac" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      </div>
+      <div class="idcard-fields">
+        <div><span class="lbl">स. | IC No.</span><br><span class="val">${emp.icNo}</span></div>
+        <div style="margin-top:5px;"><span class="lbl">नाम | Name</span><br><span class="val">${emp.nameEn}</span></div>
+        <div style="margin-top:5px;"><span class="lbl">पद | Designation</span><br><span class="val role">${emp.designation}</span></div>
+        <div style="margin-top:5px;display:flex;gap:14px;">
+          <div><span class="lbl">जन्म तिथि | DOB</span><br><span class="val">${fmtDate(emp.dob)}</span></div>
+          <div><span class="lbl">परिसर | Campus</span><br><span class="val">${emp.campus}</span></div>
+        </div>
+      </div>
+      <div class="idcard-ecode">
+        <span class="lbl">कर्मचारी संख्या</span><br><span class="val">${emp.eCode||'—'}</span>
+        <div style="margin-top:22px;"><span class="lbl">वैद्यता तिथि<br>Valid Upto</span><br><span class="val date">${emp.validUpto}</span></div>
+      </div>
+    </div>
+    <div class="idcard-sig-row">
+      <div class="sig-line">Holder's Sign</div>
+      <div class="sig-line">Authorised Signatory</div>
+    </div>
+    <div class="idcard-divider"></div>
+    <div class="idcard-body2">
+      <div>
+        <span class="lbl">रक्त समूह | Blood Group</span><br><span class="val red">${emp.bloodGroup}</span>
+        <div style="margin-top:8px;"><span class="lbl">मोबाइल न. | Mobile No.</span><br><span class="val">${emp.mobile}</span></div>
+        <div style="margin-top:8px;"><span class="lbl">सेवानिवृत्ति | Retirement</span><br><span class="val red">${emp.retirement}</span></div>
+        <div style="margin-top:8px;"><span class="lbl">घर का पता | Residential Address</span><br><span class="val" style="font-weight:600;">${emp.resAddress}</span></div>
+      </div>
+      ${qrSVG(emp.id)}
+    </div>
+    <div class="idcard-footer">
+      कृपया विश्वविद्यालय परिसर में पहचान पत्र प्रदर्शित करें। यदि यह किसी को प्राप्त हो तो बिना विलंब उपरोक्त पते पर प्रेषित करें।<br>
+      Please display this card while on duty. If found, may be posted without stamp on the above address.
+    </div>`;
+  idcardOverlay.classList.add('open');
+}
+document.getElementById('closeIdcard').addEventListener('click',()=>idcardOverlay.classList.remove('open'));
+document.getElementById('printBtn').addEventListener('click',()=>window.print());
+idcardOverlay.addEventListener('click',(e)=>{ if(e.target===idcardOverlay) idcardOverlay.classList.remove('open'); });
+
+/* ---------- tab navigation ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const target=btn.dataset.view;
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('view-'+target).classList.add('active');
+  });
+});
+document.getElementById('addNewBtn').addEventListener('click',()=>{
+  document.querySelector('.tab-btn[data-view="register"]').click();
+});
+
+/* ---------- dependents ---------- */
+let depCount=0;
+function addDependentBlock(){
+  depCount++;
+  const wrap=document.getElementById('dependentsWrap');
+  const block=document.createElement('div');
+  block.className='dependent-block';
+  block.innerHTML=`
+    <h4>👤 Dependent #${depCount}</h4>
+    <div class="grid">
+      <div class="field"><label>Dependent Name</label><input placeholder="Full name"></div>
+      <div class="field"><label>Relationship</label>
+        <select><option value="">-- Select --</option><option>Spouse</option><option>Son</option><option>Daughter</option><option>Father</option><option>Mother</option></select>
+      </div>
+      <div class="field"><label>Gender</label>
+        <select><option value="">-- Select --</option><option>Male</option><option>Female</option></select>
+      </div>
+      <div class="field"><label>Date of Birth</label><input type="date"></div>
+      <div class="field"><label>Blood Group</label>
+        <select><option value="">-- Select --</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select>
+      </div>
+      <div class="field"><label>Aadhar Number</label><input placeholder="12 digit Aadhar"></div>
+    </div>`;
+  wrap.appendChild(block);
+}
+document.getElementById('addDependentBtn').addEventListener('click',addDependentBlock);
+addDependentBlock();
+
+/* ---------- registration submit ---------- */
+document.getElementById('registerForm').addEventListener('submit',(e)=>{
+  e.preventDefault();
+  const f=e.target;
+  const today=new Date();
+  const dobVal=f.dob.value || '1990-01-01';
+  const retireYear=parseInt(dobVal.slice(0,4),10)+60;
+  saveEmployee({
+    icNo:f.icNo.value||'HNBGU/IC/NEW',
+    eCode:f.eCode.value,
+    nameEn:f.nameEn.value||'New Employee',
+    nameHi:f.nameHi.value,
+    designation:f.designation.value||'—',
+    campus:f.campus.value||'—',
+    department:f.department.value,
+    dob:dobVal,
+    bloodGroup:f.bloodGroup.value||'—',
+    mobile:f.mobile.value||'—',
+    email:f.email.value,
+    deps:document.querySelectorAll('.dependent-block').length,
+    validUpto:'31-12-'+(today.getFullYear()+3),
+    retirement:dobVal.slice(8,10)+'-'+dobVal.slice(5,7)+'-'+retireYear,
+    resAddress:f.resAddress.value||'—'
+  });
+  render();
+  f.reset();
+  document.getElementById('dependentsWrap').innerHTML='';
+  depCount=0; addDependentBlock();
+  document.querySelector('.tab-btn[data-view="list"]').click();
+});
+
+render();
+</script>
+</body>
+</html>
